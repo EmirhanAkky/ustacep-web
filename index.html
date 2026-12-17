@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="description" content="UstaCep — Sanayi Motor Ustası Cep Asistanı. Google Colab T4 GPU destekli sesle iş emri, parçacı fişi & plaka OCR, motor ön teşhis ve WhatsApp Dijital Bakım Karnesi.">
+  <title>UstaCep — Sanayi Motor Ustası Cep Asistanı</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23F59E0B' stroke-width='2.5'/%3E%3Crect x='18' y='14' width='28' height='16' rx='3' fill='%23F59E0B'/%3E%3Cline x1='22' y1='19' x2='42' y2='19' stroke='%230B0F14' stroke-width='2'/%3E%3Cline x1='22' y1='24' x2='42' y2='24' stroke='%230B0F14' stroke-width='2'/%3E%3Cpath d='M28 30h8l2 14h-12z' fill='%23E2E8F0'/%3E%3Ccircle cx='32' cy='48' r='7' fill='none' stroke='%23EA580C' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- =====================================================================
+       STICKY TOPBAR
+       ===================================================================== -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#section-hero" class="brand" id="brand-logo" aria-label="UstaCep Ana Sayfa">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1.5" y="1.5" width="41" height="41" rx="10" fill="#121821" stroke="#2D3A4F" stroke-width="1.5"/>
+            <path d="M9 12.5h4M31 12.5h4" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+            <!-- Piston Crown -->
+            <rect x="13" y="8.5" width="18" height="11" rx="2.5" fill="url(#logoAmberGrad)"/>
+            <line x1="15.5" y1="12.2" x2="28.5" y2="12.2" stroke="#0B0F14" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="15.5" y1="15.6" x2="28.5" y2="15.6" stroke="#0B0F14" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- Connecting Rod + Wrench Jaw -->
+            <path d="M19.5 19.5h5l1.4 10.5h-7.8l1.4-10.5z" fill="#CBD5E1"/>
+            <circle cx="22" cy="33.5" r="5.2" fill="#121821" stroke="#EA580C" stroke-width="3"/>
+            <circle cx="22" cy="33.5" r="1.8" fill="#F59E0B"/>
+            <!-- Crossed Wrench Accent -->
+            <path d="M31.5 24.5l4.2 4.2a2.2 2.2 0 01-3.1 3.1l-4.2-4.2" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="logoAmberGrad" x1="13" y1="8.5" x2="31" y2="19.5" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FBBF24"/>
+                <stop offset="1" stop-color="#EA580C"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Usta<span class="accent">Cep</span></span>
+          <span class="brand-sub">MOTOR SERVİS ASİSTANI</span>
+        </span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Ana Görünüm">
+        <button type="button" class="nav-pill" id="btn-nav-hero" data-view="hero">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L10 4l7 6.5"/>
+            <path d="M5.5 9.5V16h9V9.5"/>
+          </svg>
+          <span>Tanıtım</span>
+        </button>
+        <button type="button" class="nav-pill is-active" id="btn-nav-app" data-view="app">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="6" height="6" rx="1.5"/>
+            <rect x="11" y="3" width="6" height="6" rx="1.5"/>
+            <rect x="3" y="11" width="6" height="6" rx="1.5"/>
+            <rect x="11" y="11" width="6" height="6" rx="1.5"/>
+          </svg>
+          <span>Dükkan Paneli</span>
+        </button>
+      </nav>
+
+      <button type="button" class="gpu-pill" id="btn-gpu-pill" title="Colab GPU Telemetri ve Bağlantı Ayarları">
+        <span class="gpu-dot is-checking" id="gpu-pill-dot" aria-hidden="true"></span>
+        <span class="gpu-pill-body">
+          <span class="gpu-pill-title" id="gpu-pill-label">Colab T4 GPU</span>
+          <span class="gpu-pill-meta" id="gpu-pill-meta">Bağlanıyor...</span>
+        </span>
+        <svg class="gpu-pill-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 4l4 4-4 4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <!-- ===================================================================
+         SECTION 1: HERO & SATIŞ VİTRİNİ
+         =================================================================== -->
+    <section class="hero-section" id="section-hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span>SANAYİ MOTOR SERVİS TELEMETRİSİ • GOOGLE COLAB TESLA T4 GPU</span>
+            </div>
+
+            <h1 class="hero-title" id="hero-heading">
+              Elin yağlıyken konuş, <span class="text-gradient">iş emri açılsın.</span> Parçacıdan tek vida kaçmasın.
+            </h1>
+
+            <p class="hero-subtitle">
+              Liftin altından çıkmadan sesle plaka &amp; işlem kaydet, parçacı fişini kamerayla okutup doğrudan araca yaz, motor sesinden yapay zeka ön teşhisi al, müşteriye tek tuşla <strong>WhatsApp Dijital Bakım Karnesi</strong> gönder. Whisper, EasyOCR ve Qwen2.5 modelleri canlı <strong>Colab Tesla T4 GPU</strong> üzerinde koşar.
+            </p>
+
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-hero-start">
+                <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 15h12M6 15V7l4-3 4 3v8"/>
+                  <path d="M8.5 11h3"/>
+                </svg>
+                <span>Canlı Dükkan Panelini Aç</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" id="btn-hero-voice">
+                <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/>
+                  <path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v3M7.5 18h5"/>
+                </svg>
+                <span>Sesle İş Emrini Dene</span>
+              </button>
+            </div>
+
+            <div class="hero-trust-row">
+              <div class="trust-pill">
+                <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5L14.5 5"/></svg>
+                <span>Sıfır Klavye • Yağlı El Uyumlu</span>
+              </div>
+              <div class="trust-pill">
+                <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5L14.5 5"/></svg>
+                <span>Parça Kaçağına Son</span>
+              </div>
+              <div class="trust-pill">
+                <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5L14.5 5"/></svg>
+                <span>10.000 km Otomatik Geri Çağır</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BESPOKE INLINE SVG ARCHITECTURE & ENGINE TELEMETRY DIAGRAM -->
+          <div class="hero-visual-card" aria-label="UstaCep Motor Telemetri ve Colab T4 GPU Mimarisi">
+            <div class="telemetry-card-bar">
+              <span class="telemetry-bar-left">
+                <span class="led-dot led-amber"></span>
+                <span>CANLI MİMARİ • USTA &rarr; COLAB T4 CUDA</span>
+              </span>
+              <span class="telemetry-tag">4-SİLİNDİR / GPU HATTI</span>
+            </div>
+
+            <svg id="hero-architecture-svg" class="arch-svg" viewBox="0 0 640 370" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Usta cep telefonundan Google Colab Tesla T4 GPU yapay zeka hattına ve WhatsApp Dijital Bakım Karnesine veri akışı">
+              <defs>
+                <linearGradient id="cardBgGrad" x1="0" y1="0" x2="640" y2="370" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#111822"/>
+                  <stop offset="1" stop-color="#0B0F14"/>
+                </linearGradient>
+                <linearGradient id="amberPipe" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#F59E0B"/>
+                  <stop offset="100%" stop-color="#EA580C"/>
+                </linearGradient>
+                <linearGradient id="emeraldPipe" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#F59E0B"/>
+                  <stop offset="100%" stop-color="#10B981"/>
+                </linearGradient>
+                <linearGradient id="gpuCoreGrad" x1="224" y1="54" x2="424" y2="256" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#1E293B"/>
+                  <stop offset="1" stop-color="#111827"/>
+                </linearGradient>
+                <filter id="glowAmber" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <pattern id="microGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1E2A3A" stroke-width="0.6" opacity="0.6"/>
+                </pattern>
+              </defs>
+
+              <!-- Background Telemetry Grid -->
+              <rect width="640" height="370" rx="14" fill="url(#cardBgGrad)"/>
+              <rect width="640" height="370" rx="14" fill="url(#microGrid)"/>
+
+              <!-- Animated Data Flow Pipes: Left -> GPU Core -->
+              <path d="M172 108 H200 C210 108 212 108 224 108" stroke="#2D3D52" stroke-width="4" stroke-linecap="round"/>
+              <path d="M172 108 H224" stroke="url(#amberPipe)" stroke-width="2.5" stroke-dasharray="7 6" class="svg-flow-line"/>
+
+              <path d="M172 184 H224" stroke="#2D3D52" stroke-width="4" stroke-linecap="round"/>
+              <path d="M172 184 H224" stroke="url(#amberPipe)" stroke-width="2.5" stroke-dasharray="7 6" class="svg-flow-line delay-1"/>
+
+              <path d="M172 252 H200 C210 252 212 222 224 222" stroke="#2D3D52" stroke-width="4" stroke-linecap="round"/>
+              <path d="M172 252 H200 C210 252 212 222 224 222" stroke="url(#amberPipe)" stroke-width="2.5" stroke-dasharray="7 6" class="svg-flow-line delay-2"/>
+
+              <!-- Animated Data Flow Pipes: GPU Core -> Right Output -->
+              <path d="M424 108 H470" stroke="#2D3D52" stroke-width="4" stroke-linecap="round"/>
+              <path d="M424 108 H470" stroke="url(#emeraldPipe)" stroke-width="2.5" stroke-dasharray="7 6" class="svg-flow-line"/>
+
+              <path d="M424 184 H470" stroke="#2D3D52" stroke-width="4" stroke-linecap="round"/>
+              <path d="M424 184 H470" stroke="url(#emeraldPipe)" stroke-width="2.5" stroke-dasharray="7 6" class="svg-flow-line delay-1"/>
+
+              <path d="M424 232 H446 C456 232 456 254 470 254" stroke="#2D3D52" stroke-width="4" stroke-linecap="round"/>
+              <path d="M424 232 H446 C456 232 456 254 470 254" stroke="url(#emeraldPipe)" stroke-width="2.5" stroke-dasharray="7 6" class="svg-flow-line delay-2"/>
+
+              <!-- LEFT MODULE: USTA CEBİNDE (Phone + Engine Block Schematic) -->
+              <g>
+                <rect x="20" y="34" width="152" height="252" rx="12" fill="#131B26" stroke="#2D3C50" stroke-width="1.5"/>
+                <rect x="20" y="34" width="152" height="28" rx="12" fill="#1A2433"/>
+                <rect x="20" y="50" width="152" height="12" fill="#1A2433"/>
+                <circle cx="34" cy="48" r="3.5" fill="#F59E0B"/>
+                <text x="45" y="52" fill="#F3F6FA" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.4">USTA TELEFONU</text>
+
+                <!-- Input 1: Voice -->
+                <rect x="31" y="76" width="130" height="44" rx="8" fill="#0D131B" stroke="#293649"/>
+                <circle cx="49" cy="98" r="11" fill="#F59E0B" fill-opacity="0.16" stroke="#F59E0B" stroke-width="1.2"/>
+                <rect x="46.5" y="91.5" width="5" height="9" rx="2.5" fill="#F59E0B"/>
+                <path d="M44 98a5 5 0 0010 0M49 103v2.5" stroke="#F59E0B" stroke-width="1.4" stroke-linecap="round"/>
+                <text x="67" y="95" fill="#F3F6FA" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Sesli İş Emri</text>
+                <text x="67" y="109" fill="#9BA8BC" font-family="JetBrains Mono, monospace" font-size="8.5">"34 KRT 482 triger"</text>
+
+                <!-- Input 2: Camera OCR -->
+                <rect x="31" y="132" width="130" height="44" rx="8" fill="#0D131B" stroke="#293649"/>
+                <circle cx="49" cy="154" r="11" fill="#EA580C" fill-opacity="0.18" stroke="#EA580C" stroke-width="1.2"/>
+                <rect x="42.5" y="149" width="13" height="10" rx="2" stroke="#EA580C" stroke-width="1.4"/>
+                <circle cx="49" cy="154" r="2.5" stroke="#EA580C" stroke-width="1.4"/>
+                <text x="67" y="151" fill="#F3F6FA" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">Fiş &amp; Plaka</text>
+                <text x="67" y="165" fill="#9BA8BC" font-family="JetBrains Mono, monospace" font-size="8.5">Parçacı fişi foto</text>
+
+                <!-- Mini Animated 4-Cylinder Engine Cutaway -->
+                <rect x="31" y="188" width="130" height="86" rx="8" fill="#0D131B" stroke="#293649"/>
+                <text x="41" y="203" fill="#9BA8BC" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600">4-SİLİNDİR TELEMETRİ</text>
+                <!-- Cylinder housings -->
+                <rect x="42" y="210" width="20" height="46" rx="2.5" fill="#16202D" stroke="#314158"/>
+                <rect x="68" y="210" width="20" height="46" rx="2.5" fill="#16202D" stroke="#314158"/>
+                <rect x="94" y="210" width="20" height="46" rx="2.5" fill="#16202D" stroke="#314158"/>
+                <rect x="120" y="210" width="20" height="46" rx="2.5" fill="#16202D" stroke="#314158"/>
+                <!-- Animated Pistons -->
+                <g class="piston-a">
+                  <rect x="45" y="217" width="14" height="11" rx="1.5" fill="#F59E0B"/>
+                  <line x1="52" y1="228" x2="52" y2="253" stroke="#94A3B8" stroke-width="2.4"/>
+                </g>
+                <g class="piston-b">
+                  <rect x="71" y="232" width="14" height="11" rx="1.5" fill="#EA580C"/>
+                  <line x1="78" y1="243" x2="78" y2="253" stroke="#94A3B8" stroke-width="2.4"/>
+                </g>
+                <g class="piston-b">
+                  <rect x="97" y="232" width="14" height="11" rx="1.5" fill="#EA580C"/>
+                  <line x1="104" y1="243" x2="104" y2="253" stroke="#94A3B8" stroke-width="2.4"/>
+                </g>
+                <g class="piston-a">
+                  <rect x="123" y="217" width="14" height="11" rx="1.5" fill="#F59E0B"/>
+                  <line x1="130" y1="228" x2="130" y2="253" stroke="#94A3B8" stroke-width="2.4"/>
+                </g>
+                <!-- Crankshaft line -->
+                <line x1="38" y1="258" x2="146" y2="258" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="41" y="269" fill="#10B981" font-family="JetBrains Mono, monospace" font-size="8">RPM 850 • OBD-OK</text>
+              </g>
+
+              <!-- CENTER MODULE: GOOGLE COLAB TESLA T4 GPU CORE -->
+              <g>
+                <rect x="224" y="34" width="200" height="252" rx="14" fill="url(#gpuCoreGrad)" stroke="#F59E0B" stroke-width="1.8" filter="url(#glowAmber)" stroke-opacity="0.75"/>
+                <!-- GPU Top Header -->
+                <rect x="224" y="34" width="200" height="44" rx="14" fill="#1B2535"/>
+                <rect x="224" y="64" width="200" height="14" fill="#1B2535"/>
+                <circle cx="242" cy="55" r="5" fill="#10B981" class="svg-pulse"/>
+                <text x="255" y="53" fill="#F3F6FA" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="700">COLAB TESLA T4 GPU</text>
+                <text x="255" y="67" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">CUDA 12 • 15 GB VRAM • FP16</text>
+
+                <!-- GPU Model 1: Whisper -->
+                <rect x="238" y="90" width="172" height="50" rx="9" fill="#0C121B" stroke="#2D3E55"/>
+                <rect x="238" y="90" width="4" height="50" rx="2" fill="#F59E0B"/>
+                <text x="252" y="108" fill="#F3F6FA" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700">Faster-Whisper Small</text>
+                <text x="252" y="122" fill="#9BA8BC" font-family="Inter, sans-serif" font-size="9">Türkçe Sanayi Ses &rarr; İş Emri</text>
+                <rect x="354" y="100" width="48" height="18" rx="4" fill="#F59E0B" fill-opacity="0.16"/>
+                <text x="378" y="112" text-anchor="middle" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">CUDA</text>
+
+                <!-- GPU Model 2: EasyOCR -->
+                <rect x="238" y="152" width="172" height="50" rx="9" fill="#0C121B" stroke="#2D3E55"/>
+                <rect x="238" y="152" width="4" height="50" rx="2" fill="#EA580C"/>
+                <text x="252" y="170" fill="#F3F6FA" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700">EasyOCR TR + EN</text>
+                <text x="252" y="184" fill="#9BA8BC" font-family="Inter, sans-serif" font-size="9">Parçacı Fişi &amp; TR Plaka Okuma</text>
+                <rect x="354" y="162" width="48" height="18" rx="4" fill="#EA580C" fill-opacity="0.2"/>
+                <text x="378" y="174" text-anchor="middle" fill="#FB923C" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">VISION</text>
+
+                <!-- GPU Model 3: Qwen2.5 -->
+                <rect x="238" y="214" width="172" height="56" rx="9" fill="#0C121B" stroke="#2D3E55"/>
+                <rect x="238" y="214" width="4" height="56" rx="2" fill="#10B981"/>
+                <text x="252" y="232" fill="#F3F6FA" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700">Qwen2.5-1.5B Instruct</text>
+                <text x="252" y="246" fill="#9BA8BC" font-family="Inter, sans-serif" font-size="9">Motor Arıza &amp; Kontrol Sırası</text>
+                <text x="252" y="260" fill="#10B981" font-family="JetBrains Mono, monospace" font-size="8">Olası Neden + Parça Listesi</text>
+              </g>
+
+              <!-- RIGHT MODULE: DÜKKAN & MÜŞTERİ ÇIKTISI -->
+              <g>
+                <rect x="470" y="34" width="150" height="252" rx="12" fill="#131B26" stroke="#2D3C50" stroke-width="1.5"/>
+                <rect x="470" y="34" width="150" height="28" rx="12" fill="#1A2433"/>
+                <rect x="470" y="50" width="150" height="12" fill="#1A2433"/>
+                <circle cx="484" cy="48" r="3.5" fill="#10B981"/>
+                <text x="495" y="52" fill="#F3F6FA" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.4">DÜKKAN ÇIKTISI</text>
+
+                <!-- Output 1: Lift Board -->
+                <rect x="481" y="76" width="128" height="54" rx="8" fill="#0D131B" stroke="#293649"/>
+                <text x="491" y="93" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">34 KRT 482</text>
+                <text x="491" y="107" fill="#F3F6FA" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">Lift İş Emri Hazır</text>
+                <text x="491" y="120" fill="#9BA8BC" font-family="JetBrains Mono, monospace" font-size="8">Parça + İşçilik Kayıtlı</text>
+
+                <!-- Output 2: Leak Saved -->
+                <rect x="481" y="142" width="128" height="54" rx="8" fill="#0D131B" stroke="#10B981" stroke-opacity="0.45"/>
+                <text x="491" y="159" fill="#10B981" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">+6.900 ₺ KURTARILDI</text>
+                <text x="491" y="173" fill="#F3F6FA" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">Plakaya Fiş Yazıldı</text>
+                <text x="491" y="186" fill="#9BA8BC" font-family="Inter, sans-serif" font-size="8">Unutulan parça sıfır</text>
+
+                <!-- Output 3: WhatsApp Karne -->
+                <rect x="481" y="208" width="128" height="64" rx="8" fill="#08241C" stroke="#10B981" stroke-opacity="0.6"/>
+                <text x="491" y="225" fill="#34D399" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">WhatsApp Onay</text>
+                <text x="491" y="239" fill="#D1FAE5" font-family="Inter, sans-serif" font-size="8.5">Dijital Bakım Karnesi</text>
+                <rect x="491" y="248" width="88" height="16" rx="4" fill="#10B981"/>
+                <text x="535" y="259" text-anchor="middle" fill="#062016" font-family="Inter, sans-serif" font-size="8.5" font-weight="700">✓ ONAYLANDI</text>
+              </g>
+
+              <!-- Bottom Status Bar inside SVG -->
+              <rect x="20" y="304" width="600" height="46" rx="10" fill="#101722" stroke="#253347"/>
+              <circle cx="38" cy="327" r="4.5" fill="#10B981"/>
+              <text x="51" y="324" fill="#F3F6FA" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="700">CLOUDFLARE TÜNEL &rarr; YEREL SQLİTE SERVİS DEFTERİ</text>
+              <text x="51" y="339" fill="#9BA8BC" font-family="JetBrains Mono, monospace" font-size="8.5">İnternet kesilse bile yerel defter &amp; fallback motoru kesintisiz çalışır</text>
+              <rect x="524" y="315" width="84" height="24" rx="6" fill="#1E293B" stroke="#334155"/>
+              <text x="566" y="330" text-anchor="middle" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">SQLite + AI</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4 AHA! MOMENT FEATURE CARDS -->
+        <div class="aha-grid" aria-label="4 Ana Özellik">
+          <button type="button" class="aha-card" data-jump-tab="voice">
+            <span class="aha-num">01</span>
+            <span class="aha-icon aha-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+                <path d="M5 10.5a7 7 0 0014 0M12 17.5V21M8.5 21h7"/>
+              </svg>
+            </span>
+            <span class="aha-title">Sesle İş Emri</span>
+            <span class="aha-desc">Plaka, km, değişen parça ve işçiliği tek nefeste söyle. Faster-Whisper GPU anında iş emrine çevirsin.</span>
+            <span class="aha-cta">Ses Stüdyosunu Aç &rarr;</span>
+          </button>
+
+          <button type="button" class="aha-card" data-jump-tab="ocr">
+            <span class="aha-num">02</span>
+            <span class="aha-icon aha-orange" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7V5a2 2 0 012-2h2M16 3h2a2 2 0 012 2v2M20 17v2a2 2 0 01-2 2h-2M8 21H6a2 2 0 01-2-2v-2"/>
+                <path d="M7 9h10M7 13h7M7 16h10"/>
+              </svg>
+            </span>
+            <span class="aha-title">Fiş &amp; Plaka Tara</span>
+            <span class="aha-desc">Parçacı fişini okut, kalem kalem seçili plakaya yaz. Ay sonunda hesaptan düşen unutulan parça kaçağını kurtar.</span>
+            <span class="aha-cta">Fiş Tarayıcıyı Aç &rarr;</span>
+          </button>
+
+          <button type="button" class="aha-card" data-jump-tab="diagnose">
+            <span class="aha-num">03</span>
+            <span class="aha-icon aha-emerald" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>
+                <circle cx="19" cy="6" r="2"/>
+              </svg>
+            </span>
+            <span class="aha-title">Motor Ön Teşhis AI</span>
+            <span class="aha-desc">Beyaz duman, turbo ıslığı veya zincir şıngırtısını yaz. Qwen2.5 GPU olası arıza, kontrol sırası ve parça çıkarsın.</span>
+            <span class="aha-cta">Ön Teşhis Başlat &rarr;</span>
+          </button>
+
+          <button type="button" class="aha-card" data-jump-tab="reminders">
+            <span class="aha-num">04</span>
+            <span class="aha-icon aha-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.4 8.4 0 01-12.5 7.3L3 20l1.3-5.2A8.4 8.4 0 1121 11.5z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </span>
+            <span class="aha-title">WhatsApp Karne &amp; Geri Çağır</span>
+            <span class="aha-desc">Müşteriye onaylanabilir Dijital Bakım Karnesi gönder, 10.000 km dolunca tek tuşla tekrar dükkana çağır.</span>
+            <span class="aha-cta">Müşteri Listesini Gör &rarr;</span>
+          </button>
+        </div>
+
+        <!-- LIVE GPU BENCHMARK STRIP -->
+        <div class="gpu-bench-strip" id="hero-gpu-strip">
+          <div class="bench-item bench-primary">
+            <span class="bench-label">AKTİF AI DONANIMI</span>
+            <span class="bench-value" id="hero-gpu-name">Colab Tesla T4</span>
+            <span class="bench-sub" id="hero-gpu-mode">Durum kontrol ediliyor...</span>
+          </div>
+          <div class="bench-item">
+            <span class="bench-label">GPU VRAM</span>
+            <span class="bench-value mono" id="hero-gpu-vram">15.3 GB</span>
+          </div>
+          <div class="bench-item">
+            <span class="bench-label">WHISPER SES</span>
+            <span class="bench-value mono" id="hero-bench-voice">~520 ms</span>
+          </div>
+          <div class="bench-item">
+            <span class="bench-label">EASYOCR FİŞ</span>
+            <span class="bench-value mono" id="hero-bench-ocr">~410 ms</span>
+          </div>
+          <div class="bench-item">
+            <span class="bench-label">QWEN TEŞHİS</span>
+            <span class="bench-value mono" id="hero-bench-diagnose">~980 ms</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: CANLI DÜKKAN PANELİ
+         =================================================================== -->
+    <section class="app-section" id="section-app" aria-label="Canlı Dükkan Paneli">
+      <div class="container">
+        <!-- KPI SUMMARY BAR -->
+        <div class="kpi-bar" id="kpi-bar">
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-top">
+              <span class="kpi-label">İçerdeki Araç</span>
+              <span class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 14h16l-1.5-5.5A2 2 0 0015.6 7H6.4a2 2 0 00-1.9 1.5L3 14z"/>
+                  <circle cx="6.5" cy="16.5" r="2"/>
+                  <circle cx="15.5" cy="16.5" r="2"/>
+                  <path d="M2 19.5h18"/>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono" id="kpi-active-vehicles">—</div>
+            <div class="kpi-foot">Lift &amp; atölye aktif iş emri</div>
+          </div>
+
+          <div class="kpi-card kpi-orange">
+            <div class="kpi-top">
+              <span class="kpi-label">Onay Bekleyen</span>
+              <span class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="M11 6.5V11l3 2"/>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono" id="kpi-waiting-approval">—</div>
+            <div class="kpi-foot">WhatsApp müşteri onayı bekler</div>
+          </div>
+
+          <div class="kpi-card kpi-emerald">
+            <div class="kpi-top">
+              <span class="kpi-label">Kurtarılan Parça Kaçağı</span>
+              <span class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 2.5l7 3v5.5c0 4.5-3 7.6-7 8.8-4-1.2-7-4.3-7-8.8V5.5l7-3z"/>
+                  <path d="M8 11.2l2.1 2.1 4.1-4.3"/>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono" id="kpi-saved-leak">—</div>
+            <div class="kpi-foot">Fişten plakaya yakalanan tutar</div>
+          </div>
+
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-top">
+              <span class="kpi-label">Geri Çağırılacak Müşteri</span>
+              <span class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.5 14.5H4.5l1.5-2.2V9a5 5 0 0110 0v3.3l1.5 2.2z"/>
+                  <path d="M9.2 17.5a2 2 0 003.6 0"/>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono" id="kpi-due-reminders">—</div>
+            <div class="kpi-foot">10.000 km / 1 yıl bakım vakti</div>
+          </div>
+        </div>
+
+        <!-- DESKTOP SUB-TAB NAVIGATION -->
+        <div class="app-tabs-wrap">
+          <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="Dükkan Paneli Sekmeleri">
+            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-lift" data-tab="lift">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 13h14l-1.2-4.5A1.8 1.8 0 0014 7.2H6a1.8 1.8 0 00-1.8 1.3L3 13z"/>
+                <circle cx="6" cy="15" r="1.5"/>
+                <circle cx="14" cy="15" r="1.5"/>
+              </svg>
+              <span>İçerdeki Arabalar</span>
+            </button>
+
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-voice" data-tab="voice">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/>
+                <path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v3M7.5 18h5"/>
+              </svg>
+              <span>Sesle İş Emri</span>
+              <span class="tab-gpu-tag">GPU</span>
+            </button>
+
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-ocr" data-tab="ocr">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6.5V5a2 2 0 012-2h1.5M13.5 3H15a2 2 0 012 2v1.5M17 13.5V15a2 2 0 01-2 2h-1.5M6.5 17H5a2 2 0 01-2-2v-1.5"/>
+                <path d="M6 8h8M6 11h5M6 14h8"/>
+              </svg>
+              <span>Fiş &amp; Plaka Tara</span>
+              <span class="tab-gpu-tag">GPU</span>
+            </button>
+
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-diagnose" data-tab="diagnose">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 10.5h3.5l2-5 3.5 10 2-5h4"/>
+              </svg>
+              <span>Motor Ön Teşhis</span>
+              <span class="tab-gpu-tag">GPU</span>
+            </button>
+
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-suppliers" data-tab="suppliers">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 3h10v14l-2.5-1.5L10 17l-2.5-1.5L5 17V3z"/>
+                <path d="M8 7h4M8 10.5h4"/>
+              </svg>
+              <span>Parçacı &amp; Kaçak</span>
+            </button>
+
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-reminders" data-tab="reminders">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15.5 13H4.5l1.3-2V8.2a4.2 4.2 0 118.4 0V11l1.3 2z"/>
+                <path d="M8.5 15.8a1.6 1.6 0 003 0"/>
+              </svg>
+              <span>Müşteri Geri Çağır</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- ===============================================================
+             TAB 1: İÇERDEKİ ARABALAR (LIFT BOARD)
+             =============================================================== -->
+        <div class="tab-panel is-active" id="panel-lift" role="tabpanel" data-panel="lift">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">İçerdeki Arabalar &amp; Lift Panosu</h2>
+              <p class="panel-subtitle">Tüm aktif iş emirleri, onay durumları, WhatsApp Dijital Bakım Karnesi ve plaka geçmişi tek ekranda.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-new-order-toggle" aria-expanded="false" aria-controls="form-new-order">
+              <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 3.5v11M3.5 9h11"/></svg>
+              <span>+ Hızlı İş Emri</span>
+            </button>
+          </div>
+
+          <!-- COLLAPSIBLE QUICK-CREATE WORK ORDER FORM -->
+          <form class="industrial-card quick-form hidden" id="form-new-order" novalidate>
+            <div class="card-header-row">
+              <div class="card-title-group">
+                <span class="section-dot amber"></span>
+                <h3>Yeni İş Emri Aç</h3>
+              </div>
+              <span class="hint-pill">Otomatik WhatsApp onay linki üretilir</span>
+            </div>
+
+            <div class="form-grid form-grid-4">
+              <div class="field">
+                <label for="new-plate">Araç Plakası *</label>
+                <input type="text" id="new-plate" name="plate" class="input mono uppercase" placeholder="34 KRT 482" required autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="new-vehicle-model">Araç Marka / Model *</label>
+                <input type="text" id="new-vehicle-model" name="vehicle_model" class="input" placeholder="VW Passat 1.6 TDI 2016" required>
+              </div>
+              <div class="field">
+                <label for="new-km">Giriş KM</label>
+                <input type="number" id="new-km" name="km" class="input mono" placeholder="168000" min="0" step="100">
+              </div>
+              <div class="field">
+                <label for="new-customer-name">Müşteri Adı</label>
+                <input type="text" id="new-customer-name" name="customer_name" class="input" placeholder="Mehmet Yılmaz">
+              </div>
+              <div class="field">
+                <label for="new-customer-phone">Müşteri Telefon (WhatsApp)</label>
+                <input type="tel" id="new-customer-phone" name="customer_phone" class="input mono" placeholder="0532 456 78 90">
+              </div>
+              <div class="field">
+                <label for="new-parts-cost">Tahmini Parça (₺)</label>
+                <input type="number" id="new-parts-cost" name="parts_cost" class="input mono" placeholder="4500" min="0" step="50">
+              </div>
+              <div class="field">
+                <label for="new-labor-cost">İşçilik (₺)</label>
+                <input type="number" id="new-labor-cost" name="labor_cost" class="input mono" placeholder="2500" min="0" step="50">
+              </div>
+              <div class="field field-span-full">
+                <label for="new-complaint">Şikayet / Yapılacak İşlem *</label>
+                <textarea id="new-complaint" name="complaint" class="input textarea" rows="2" placeholder="Triger seti değişimi, devirdaim kontrolü ve 10 bin periyodik bakım..." required></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost" id="btn-new-order-cancel">Vazgeç</button>
+              <button type="submit" class="btn btn-primary" id="btn-new-order-submit">
+                <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5L14.5 5"/></svg>
+                <span>Lift'e Al &amp; İş Emri Aç</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- SEARCH & STATUS FILTER CHIPS -->
+          <div class="lift-toolbar">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.5"/>
+                <path d="M13.2 13.2L17 17"/>
+              </svg>
+              <input type="search" id="lift-search" class="input search-input" placeholder="Plaka, müşteri veya araç ara (ör. 34 KRT, Passat, Mehmet)..." autocomplete="off">
+            </div>
+
+            <div class="filter-chips" id="lift-filters" role="group" aria-label="Durum Filtresi">
+              <button type="button" class="chip is-active" data-status="all">Tümü</button>
+              <button type="button" class="chip" data-status="bekliyor">Bekliyor</button>
+              <button type="button" class="chip" data-status="tespitte">Tespitte</button>
+              <button type="button" class="chip" data-status="parca_bekliyor">Parça Bekliyor</button>
+              <button type="button" class="chip" data-status="toplanıyor">Toplanıyor</button>
+              <button type="button" class="chip" data-status="teslime_hazir">Teslime Hazır</button>
+              <button type="button" class="chip" data-status="teslim_edildi">Teslim Edildi</button>
+            </div>
+          </div>
+
+          <!-- LIFT BOARD CARDS GRID -->
+          <div class="lift-board" id="lift-board" aria-live="polite">
+            <div class="empty-state">
+              <div class="skeleton-spinner"></div>
+              <p>Lift panosu yükleniyor...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             TAB 2: SESLE İŞ EMRİ (COLAB GPU WHISPER)
+             =============================================================== -->
+        <div class="tab-panel" id="panel-voice" role="tabpanel" data-panel="voice">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Sesle İş Emri <span class="badge-gpu-inline">Faster-Whisper GPU</span></h2>
+              <p class="panel-subtitle">Elin yağlıyken tek tuşa bas, plaka-km-parça-işçilik konuş. Colab T4 GPU sesi çözüp iş emrini hazır etsin.</p>
+            </div>
+            <div class="gpu-response-badge" id="voice-gpu-badge">
+              <span class="dot"></span>
+              <span>Colab T4 GPU • Whisper Hazır</span>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <!-- LEFT: RECORDING DECK & DEMOS -->
+            <div class="industrial-card voice-studio-card">
+              <div class="voice-mic-stage">
+                <button type="button" class="voice-record-btn" id="btn-voice-record" aria-pressed="false">
+                  <span class="record-pulse-ring" aria-hidden="true"></span>
+                  <span class="record-icon-wrap" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="10" y="3.5" width="8" height="13" rx="4"/>
+                      <path d="M5.5 12.5a8.5 8.5 0 0017 0M14 21v4M9.5 25h9"/>
+                    </svg>
+                  </span>
+                  <span class="record-btn-label" id="voice-record-label">Konuş &amp; Kaydet</span>
+                </button>
+                <p class="voice-status-text" id="voice-status">Hazır — Mikrofona basıp konuşun ya da aşağıdaki örnek usta seslerini GPU'da deneyin.</p>
+              </div>
+
+              <div class="waveform-bezel">
+                <div class="bezel-header">
+                  <span>CANLI SES DALGASI TELEMETRİSİ</span>
+                  <span class="mono">16 kHz • TR-ASR</span>
+                </div>
+                <canvas id="voice-waveform" class="waveform-canvas" width="600" height="112" aria-label="Ses dalgası görselleştirici"></canvas>
+              </div>
+
+              <!-- 3 ONE-CLICK REAL TURKISH MECHANIC VOICE DEMOS -->
+              <div class="demo-block">
+                <div class="demo-block-head">
+                  <span>Tek Tıkla Gerçek Usta Sesi Demosu (Colab GPU'da Çözer)</span>
+                </div>
+                <div class="voice-samples-grid">
+                  <button type="button" class="sample-btn" data-voice-sample="triger">
+                    <span class="sample-badge">SES 01</span>
+                    <span class="sample-title">Triger &amp; Devirdaim</span>
+                    <span class="sample-meta mono">34 KRT 482 • Passat TDI</span>
+                  </button>
+                  <button type="button" class="sample-btn" data-voice-sample="bakim">
+                    <span class="sample-badge">SES 02</span>
+                    <span class="sample-title">10 Bin Bakım &amp; Balata</span>
+                    <span class="sample-meta mono">06 MKT 714 • Egea 1.3</span>
+                  </button>
+                  <button type="button" class="sample-btn" data-voice-sample="kapak">
+                    <span class="sample-badge">SES 03</span>
+                    <span class="sample-title">Silindir Kapak &amp; Conta</span>
+                    <span class="sample-meta mono">35 UST 908 • Focus TDCi</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MANUAL TEXT FALLBACK -->
+              <div class="manual-fallback-box">
+                <label for="voice-manual-text" class="field-label">Mikrofonsuz Hızlı Test (Usta Ağzıyla Yaz)</label>
+                <div class="manual-row">
+                  <textarea id="voice-manual-text" class="input textarea" rows="2" placeholder="Ör: 34 ABC 456 Megane 1.5 dCi 145 bin km yağ bakımı, ön fren balatası değişti, parça 3200 lira işçilik 1500 lira Ali Bey"></textarea>
+                  <button type="button" class="btn btn-secondary" id="btn-voice-parse-text">
+                    <span>Metni Ayrıştır</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: TRANSCRIPT + EDITABLE PARSED WORK ORDER -->
+            <div class="industrial-card voice-result-card">
+              <div class="transcript-panel">
+                <div class="transcript-head">
+                  <span>GPU SES ÇÖZÜMÜ (TRANSKRİPT)</span>
+                  <span class="mono muted">Türkçe Otomotiv NLP</span>
+                </div>
+                <div class="transcript-box" id="voice-transcript">
+                  Henüz ses kaydı yok. Mikrofona basıp konuşun veya örnek usta seslerinden birine dokunun.
+                </div>
+              </div>
+
+              <form class="parsed-order-form" id="voice-parsed-form" novalidate>
+                <div class="parsed-plate-row">
+                  <div class="plate-preview-slot" id="voice-plate-preview" aria-label="Ayrıştırılan Plaka Önizlemesi"></div>
+                </div>
+
+                <div class="form-grid form-grid-2">
+                  <div class="field">
+                    <label for="vp-plate">Plaka *</label>
+                    <input type="text" id="vp-plate" name="plate" class="input mono uppercase" placeholder="34 KRT 482" required>
+                  </div>
+                  <div class="field">
+                    <label for="vp-km">Kilometre</label>
+                    <input type="number" id="vp-km" name="km" class="input mono" placeholder="168000" min="0">
+                  </div>
+                  <div class="field field-span-full">
+                    <label for="vp-vehicle">Araç Marka / Model</label>
+                    <input type="text" id="vp-vehicle" name="vehicle_model" class="input" placeholder="VW Passat 1.6 TDI">
+                  </div>
+                  <div class="field">
+                    <label for="vp-customer">Müşteri Adı</label>
+                    <input type="text" id="vp-customer" name="customer_name" class="input" placeholder="Ahmet Kaya">
+                  </div>
+                  <div class="field">
+                    <label for="vp-phone">Telefon</label>
+                    <input type="tel" id="vp-phone" name="customer_phone" class="input mono" placeholder="0532 000 00 00">
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Algılanan Parça &amp; İşlemler</label>
+                  <div class="parsed-parts-list" id="vp-parts-list">
+                    <div class="parsed-parts-empty">Sesten ayrıştırılan parçalar burada listelenir.</div>
+                  </div>
+                </div>
+
+                <div class="form-grid form-grid-2">
+                  <div class="field">
+                    <label for="vp-parts-cost">Parça Toplamı (₺)</label>
+                    <input type="number" id="vp-parts-cost" name="parts_cost" class="input mono" value="0" min="0" step="50">
+                  </div>
+                  <div class="field">
+                    <label for="vp-labor-cost">İşçilik (₺)</label>
+                    <input type="number" id="vp-labor-cost" name="labor_cost" class="input mono" value="0" min="0" step="50">
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="vp-notes">Usta Notu / İş Emri Özeti</label>
+                  <textarea id="vp-notes" name="notes" class="input textarea" rows="2" placeholder="Yapılacak işlemler ve usta notları..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-voice-save-order">
+                  <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10.5l4 4L16 6"/></svg>
+                  <span>İş Emrine Kaydet</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             TAB 3: FİŞ & PLAKA TARA (COLAB GPU EASYOCR)
+             =============================================================== -->
+        <div class="tab-panel" id="panel-ocr" role="tabpanel" data-panel="ocr">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Parçacı Fişi &amp; Plaka Tara <span class="badge-gpu-inline">EasyOCR CUDA</span></h2>
+              <p class="panel-subtitle">Parçacı fişini veya araç plakasını kamerayla okut, kalemleri anında seçili araca yaz. Tek kuruş parça kaçağı kalmasın.</p>
+            </div>
+            <div class="gpu-response-badge" id="ocr-gpu-badge">
+              <span class="dot"></span>
+              <span>Colab T4 GPU • EasyOCR Hazır</span>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <!-- LEFT: MODE TOGGLE + UPLOAD + SAMPLE GENERATORS + CANVAS PREVIEW -->
+            <div class="industrial-card ocr-scanner-card">
+              <div class="mode-toggle" role="group" aria-label="OCR Tarama Modu">
+                <button type="button" class="mode-btn is-active" data-ocr-mode="receipt">
+                  <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 2.5h10v13l-2-1.3L9 15.5l-3-1.3-2 1.3v-13z"/>
+                    <path d="M6.5 6h5M6.5 9h5"/>
+                  </svg>
+                  <span>Parçacı Fişi Tara</span>
+                </button>
+                <button type="button" class="mode-btn" data-ocr-mode="plate">
+                  <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <rect x="2" y="5.5" width="14" height="7" rx="1.5"/>
+                    <path d="M5 5.5v7"/>
+                  </svg>
+                  <span>Araç Plakası Tara</span>
+                </button>
+              </div>
+
+              <label class="upload-dropzone" for="ocr-file-input">
+                <input type="file" id="ocr-file-input" class="sr-only" accept="image/*" capture="environment">
+                <span class="upload-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z"/>
+                    <circle cx="12" cy="13.5" r="3.5"/>
+                  </svg>
+                </span>
+                <span class="upload-copy">
+                  <strong>Kameradan Çek veya Fotoğraf Seç</strong>
+                  <span>Parçacı fişi, irsaliye veya araç plakası (PNG, JPG, WEBP)</span>
+                </span>
+              </label>
+
+              <div class="ocr-sample-actions">
+                <button type="button" class="btn btn-amber-outline" id="btn-ocr-sample-receipt">
+                  <svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 2.5h10v13l-2-1.2-3 1.2-3-1.2-2 1.2v-13z"/><path d="M6.5 6.5h5M6.5 9.5h3.5"/></svg>
+                  <span>Örnek Parçacı Fişi Oluştur &amp; GPU'da Tara</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-ocr-sample-plate">
+                  <svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="5.5" width="15" height="7" rx="1.5"/><path d="M4.8 5.5v7"/></svg>
+                  <span>Örnek TR Plaka Oluştur &amp; GPU'da Tara</span>
+                </button>
+              </div>
+
+              <div class="scanner-preview-frame">
+                <span class="reticle reticle-tl" aria-hidden="true"></span>
+                <span class="reticle reticle-tr" aria-hidden="true"></span>
+                <span class="reticle reticle-bl" aria-hidden="true"></span>
+                <span class="reticle reticle-br" aria-hidden="true"></span>
+                <canvas id="ocr-preview-canvas" class="ocr-canvas" width="780" height="520" aria-label="OCR taranacak görsel önizlemesi"></canvas>
+              </div>
+            </div>
+
+            <!-- RIGHT: PARSED OCR RESULTS & ATTACH TO WORK ORDER -->
+            <div class="industrial-card ocr-result-card">
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <span class="section-dot emerald"></span>
+                  <h3>GPU Okuma Sonucu</h3>
+                </div>
+                <span class="hint-pill">EasyOCR CUDA Çıktısı</span>
+              </div>
+
+              <div class="ocr-detected-plate-wrap">
+                <span class="mini-label">TESPİT EDİLEN PLAKA</span>
+                <div id="ocr-detected-plate" class="detected-plate-slot">
+                  <span class="muted-placeholder">Tarama sonrası plaka burada belirir</span>
+                </div>
+              </div>
+
+              <div class="ocr-items-box">
+                <div class="ocr-items-head">
+                  <span>PARÇA KALEMİ</span>
+                  <span>ADET</span>
+                  <span>TUTAR</span>
+                </div>
+                <div id="ocr-items-list" class="ocr-items-list">
+                  <div class="parsed-parts-empty">Fiş tarandığında kalemler otomatik ayrıştırılıp listelenir.</div>
+                </div>
+                <div class="ocr-total-row">
+                  <span>FİŞ GENEL TOPLAM</span>
+                  <strong class="mono ocr-total-value" id="ocr-total-display">0 ₺</strong>
+                </div>
+              </div>
+
+              <details class="ocr-raw-details">
+                <summary>Ham EasyOCR Metnini Göster</summary>
+                <pre id="ocr-raw-text" class="ocr-raw-pre">Henüz tarama yapılmadı.</pre>
+              </details>
+
+              <div class="ocr-attach-panel">
+                <div class="attach-heading">
+                  <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 2.5l5.5 2.5v4.2c0 3.4-2.3 5.9-5.5 6.8-3.2-.9-5.5-3.4-5.5-6.8V5L9 2.5z"/><path d="M6.8 9.2l1.6 1.6 3.1-3.2"/></svg>
+                  <span>Parça Kaçağını Kurtar — Doğrudan İş Emrine İşle</span>
+                </div>
+
+                <div class="form-grid form-grid-2">
+                  <div class="field">
+                    <label for="ocr-target-order">Hangi Araca Yazılsın?</label>
+                    <select id="ocr-target-order" class="input select">
+                      <option value="">Aktif iş emri seçin...</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="ocr-supplier-name">Parçacı / Tedarikçi</label>
+                    <input type="text" id="ocr-supplier-name" class="input" value="Yıldız Oto Yedek Parça" placeholder="Ör: Yıldız Oto Yedek Parça">
+                  </div>
+                </div>
+
+                <button type="button" class="btn btn-emerald btn-block btn-lg" id="btn-ocr-attach-order">
+                  <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10.5l4 4L16 6"/></svg>
+                  <span>Seçili Araca Yaz &amp; Kaçağı Kurtar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             TAB 4: MOTOR ÖN TEŞHİS (COLAB GPU QWEN2.5)
+             =============================================================== -->
+        <div class="tab-panel" id="panel-diagnose" role="tabpanel" data-panel="diagnose">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Motor Ön Teşhis AI <span class="badge-gpu-inline">Qwen2.5-1.5B CUDA</span></h2>
+              <p class="panel-subtitle">Aracın belirtilerini yaz; yapay zeka usta asistanı olası arızaları, kontrol sırasını ve önerilen parçaları listelesin.</p>
+            </div>
+            <div class="gpu-response-badge" id="diag-gpu-badge">
+              <span class="dot"></span>
+              <span>Colab T4 GPU • Qwen2.5 Hazır</span>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <!-- LEFT: SYMPTOM INPUT & PRESETS -->
+            <div class="industrial-card diag-input-card">
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="diag-vehicle">Araç Marka / Motor / Yıl *</label>
+                  <input type="text" id="diag-vehicle" class="input" value="VW Passat 1.6 TDI 2016" placeholder="Ör: VW Passat 1.6 TDI 2016">
+                </div>
+                <div class="field">
+                  <label for="diag-km">Kilometre</label>
+                  <input type="number" id="diag-km" class="input mono" value="168000" placeholder="168000" min="0">
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Hızlı Sanayi Semptomları (Tek Tıkla Doldur)</label>
+                <div class="symptom-chips">
+                  <button type="button" class="symptom-chip" data-symptom="Egzozdan yoğun beyaz duman geliyor, genleşme kabında su eksiltme var ve sabah ilk marşta tekliyor." data-vehicle="VW Passat 1.6 TDI 2016" data-km="168000">Beyaz duman &amp; su eksiltme</button>
+                  <button type="button" class="symptom-chip" data-symptom="2000 devirden sonra belirgin turbo ıslığı var, yokuşta çekiş düşüklüğü ve motor arıza lambası yanıyor." data-vehicle="Ford Focus 1.5 TDCi 2017" data-km="192000">Turbo ıslığı &amp; çekiş düşüklüğü</button>
+                  <button type="button" class="symptom-chip" data-symptom="Sabah motor soğukken ilk 3-4 saniye zincir şıngırtısı geliyor, ısınınca ses azalıyor." data-vehicle="Fiat Egea 1.3 Multijet 2019" data-km="154000">Sabah soğukta zincir şıngırtısı</button>
+                  <button type="button" class="symptom-chip" data-symptom="Gaza yüklenince yoğun siyah duman atıyor, rölantide dalgalanma ve yakıt tüketiminde artış var." data-vehicle="Renault Megane 1.5 dCi 2018" data-km="176000">Siyah duman &amp; rölanti dalgalanması</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="diag-symptoms">Usta Gözlemi / Müşteri Şikayeti *</label>
+                <textarea id="diag-symptoms" class="input textarea" rows="4" placeholder="Duman rengi, motor sesi, hararet durumu, OBD arıza kodu veya çekiş şikayetini yazın..."></textarea>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-diag-run">
+                <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 10.5h3.5l2-5 3.5 10 2-5h4"/>
+                </svg>
+                <span>Motor Ön Teşhis Çalıştır (GPU)</span>
+              </button>
+            </div>
+
+            <!-- RIGHT: URGENCY GAUGE + STRUCTURED AI DIAGNOSIS -->
+            <div class="industrial-card diag-output-card">
+              <div class="diag-top-telemetry">
+                <div class="gauge-wrap" id="diag-urgency-gauge" aria-label="Arıza Aciliyet Göstergesi"></div>
+              </div>
+
+              <div class="diag-result-container" id="diag-result" aria-live="polite">
+                <div class="diag-placeholder">
+                  <p class="diag-placeholder-title">Motor Ön Teşhis Hazır</p>
+                  <p class="diag-placeholder-sub">Sol taraftan hızlı bir semptom seçin ya da kendi gözleminizi yazıp <strong>Motor Ön Teşhis Çalıştır</strong> butonuna dokunun. Olası mekanik nedenler, adım adım kontrol sırası ve değişebilecek parçalar burada listelenecek.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             TAB 5: PARÇACI & KAÇAK TAKİBİ
+             =============================================================== -->
+        <div class="tab-panel" id="panel-suppliers" role="tabpanel" data-panel="suppliers">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Parçacı Hesapları &amp; Parça Kaçağı Kurtarma</h2>
+              <p class="panel-subtitle">Parçacıdan gelen her fiş plaka ile eşleşir; ay sonu kime takıldığı unutulan parça zararı biter.</p>
+            </div>
+          </div>
+
+          <div class="supplier-kpi-row">
+            <div class="mini-kpi-card kpi-orange">
+              <span class="mini-kpi-label">Parçacı Açık Hesap</span>
+              <strong class="mini-kpi-value mono" id="sup-total-debt">—</strong>
+            </div>
+            <div class="mini-kpi-card kpi-emerald">
+              <span class="mini-kpi-label">Kurtarılan Parça Kaçağı</span>
+              <strong class="mini-kpi-value mono" id="sup-saved-leak">—</strong>
+            </div>
+            <div class="mini-kpi-card kpi-amber">
+              <span class="mini-kpi-label">Eşleşen Fiş Adedi</span>
+              <strong class="mini-kpi-value mono" id="sup-receipt-count">—</strong>
+            </div>
+          </div>
+
+          <div class="split-grid split-suppliers">
+            <form class="industrial-card" id="form-supplier-receipt" novalidate>
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <span class="section-dot amber"></span>
+                  <h3>Hızlı Parçacı Fişi Ekle</h3>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="sup-form-name">Parçacı Adı *</label>
+                <input type="text" id="sup-form-name" name="supplier_name" class="input" placeholder="Yıldız Oto Yedek Parça" required>
+              </div>
+              <div class="field">
+                <label for="sup-form-order">Bağlanacak Araç / İş Emri *</label>
+                <select id="sup-form-order" name="work_order_id" class="input select" required>
+                  <option value="">İş emri seçin...</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sup-form-desc">Parça Özeti *</label>
+                <input type="text" id="sup-form-desc" name="description" class="input" placeholder="Ör: Triger seti + devirdaim + antifriz" required>
+              </div>
+              <div class="field">
+                <label for="sup-form-amount">Fiş Toplam Tutarı (₺) *</label>
+                <input type="number" id="sup-form-amount" name="total_amount" class="input mono" placeholder="4850" min="1" step="10" required>
+              </div>
+              <label class="checkbox-row" for="sup-form-paid">
+                <input type="checkbox" id="sup-form-paid" name="is_paid">
+                <span>Parçacıya nakit/havale ödendi (açık hesaba yazma)</span>
+              </label>
+
+              <button type="submit" class="btn btn-primary btn-block" id="btn-sup-add">
+                <span>Fişi Kaydet &amp; Plakaya Yaz</span>
+              </button>
+            </form>
+
+            <div class="industrial-card">
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <span class="section-dot emerald"></span>
+                  <h3>Parçacı Fiş Defteri</h3>
+                </div>
+                <span class="hint-pill">Plaka &harr; Fiş Eşleşmesi</span>
+              </div>
+              <div class="suppliers-list" id="suppliers-list" aria-live="polite">
+                <div class="empty-state">
+                  <p>Parçacı kayıtları yükleniyor...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             TAB 6: MÜŞTERİ GERİ ÇAĞIR (10.000 KM / 1 YIL)
+             =============================================================== -->
+        <div class="tab-panel" id="panel-reminders" role="tabpanel" data-panel="reminders">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Müşteri Geri Çağırma <span class="badge-emerald-inline">10.000 KM / 1 YIL</span></h2>
+              <p class="panel-subtitle">Bakım zamanı dolan müşterileri tek tuşla kişiye özel WhatsApp mesajıyla tekrar dükkana çağır.</p>
+            </div>
+          </div>
+
+          <div class="reminders-list" id="reminders-list" aria-live="polite">
+            <div class="empty-state">
+              <p>Bakım hatırlatmaları yükleniyor...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MOBILE STICKY BOTTOM NAVIGATION (< 900px)
+       ===================================================================== -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobil Alt Menü">
+    <button type="button" class="mobile-tab-btn is-active" data-tab="lift">
+      <svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 14h16l-1.4-5A2 2 0 0015.7 7.5H6.3A2 2 0 004.4 9L3 14z"/>
+        <circle cx="6.5" cy="16.5" r="1.6"/>
+        <circle cx="15.5" cy="16.5" r="1.6"/>
+      </svg>
+      <span>Lift</span>
+    </button>
+
+    <button type="button" class="mobile-tab-btn" data-tab="voice">
+      <svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="8" y="3" width="6" height="10" rx="3"/>
+        <path d="M5 10.5a6 6 0 0012 0M11 16.5V19.5M8 19.5h6"/>
+      </svg>
+      <span>Ses</span>
+    </button>
+
+    <button type="button" class="mobile-tab-btn" data-tab="ocr">
+      <svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 7.5V5.5A2 2 0 016 3.5h2M14 3.5h2a2 2 0 012 2v2M18 14.5v2a2 2 0 01-2 2h-2M8 18.5H6a2 2 0 01-2-2v-2"/>
+        <path d="M7 9.5h8M7 13h5"/>
+      </svg>
+      <span>Fiş/Plaka</span>
+    </button>
+
+    <button type="button" class="mobile-tab-btn" data-tab="diagnose">
+      <svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 11.5h4l2.2-5.5 3.6 11 2.2-5.5h5"/>
+      </svg>
+      <span>Teşhis</span>
+    </button>
+
+    <button type="button" class="mobile-tab-btn" data-tab="suppliers">
+      <svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5.5 3.5h11v15l-2.75-1.6L11 18.5l-2.75-1.6-2.75 1.6v-15z"/>
+        <path d="M8.5 8h5M8.5 11.5h5"/>
+      </svg>
+      <span>Parçacı</span>
+    </button>
+
+    <button type="button" class="mobile-tab-btn" data-tab="reminders">
+      <svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17.5 14.5H4.5l1.5-2.2V9a5 5 0 0110 0v3.3l1.5 2.2z"/>
+        <path d="M9.2 17.5a2 2 0 003.6 0"/>
+      </svg>
+      <span>Çağır</span>
+    </button>
+  </nav>
+
+  <!-- =====================================================================
+       MODAL 1: WHATSAPP ONAY & DİJİTAL BAKIM KARNESİ
+       ===================================================================== -->
+  <div class="modal-overlay hidden" id="modal-karne" role="dialog" aria-modal="true" aria-labelledby="modal-karne-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modal-karne-title">WhatsApp Onay &amp; Dijital Bakım Karnesi</h3>
+          <p class="modal-subtitle">Müşterinin telefonunda göreceği canlı fiyat onayı ve bakım özeti</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-karne" aria-label="Kapat">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body karne-modal-body">
+        <div class="karne-header-strip">
+          <div id="karne-plate-svg" class="karne-plate-holder"></div>
+          <span class="status-badge approval-bekliyor" id="karne-status-badge">Onay Bekliyor</span>
+        </div>
+
+        <div class="karne-details-grid" id="karne-details"></div>
+
+        <div class="karne-items-wrap">
+          <div class="karne-section-title">İŞLEM &amp; PARÇA DÖKÜMÜ</div>
+          <div class="karne-items-list" id="karne-items"></div>
+          <div class="karne-total-bar">
+            <span>TOPLAM TAHMİNİ TUTAR</span>
+            <strong class="mono" id="karne-total">0 ₺</strong>
+          </div>
+        </div>
+
+        <div class="karne-wa-section">
+          <div class="karne-section-title">WHATSAPP MESAJ ÖNİZLEMESİ</div>
+          <div class="wa-phone-frame">
+            <div class="wa-bubble" id="karne-wa-preview"></div>
+          </div>
+        </div>
+
+        <div class="karne-actions-primary">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-lg" id="btn-karne-wa-link">
+            <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 10.8a8 8 0 01-11.8 7L3 19l1.2-4.7A8 8 0 1119 10.8z"/>
+              <path d="M8.8 8.7c.3-.3.7-.3 1 0l1 1.2c.2.3.2.7 0 1l-.5.6a5.4 5.4 0 002.4 2.4l.6-.5c.3-.2.7-.2 1 0l1.2 1c.3.3.3.7 0 1-.8.8-2 1-3.2.5a9.4 9.4 0 01-4-4c-.5-1.2-.3-2.4.5-3.2z"/>
+            </svg>
+            <span>WhatsApp'tan Gönder</span>
+          </a>
+          <button type="button" class="btn btn-secondary btn-lg" id="btn-karne-copy">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="7" width="10" height="10" rx="2"/>
+              <path d="M13 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2"/>
+            </svg>
+            <span>Mesajı Kopyala</span>
+          </button>
+        </div>
+
+        <div class="karne-demo-box">
+          <div class="karne-demo-head">
+            <span class="demo-tag">CANLI DEMO SİMÜLASYONU</span>
+            <span>Müşterinin onay linkine tıklayıp yanıt vermesini anında test et:</span>
+          </div>
+          <div class="karne-demo-btns">
+            <button type="button" class="btn btn-emerald" id="btn-karne-approve-demo">
+              <svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 9.5l3.5 3.5L14.5 5"/></svg>
+              <span>Müşteri Gibi Onayla</span>
+            </button>
+            <button type="button" class="btn btn-crimson-outline" id="btn-karne-reject-demo">
+              <svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l8 8M13 5l-8 8"/></svg>
+              <span>Müşteri Gibi Reddet</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: PLAKA SERVİS GEÇMİŞİ
+       ===================================================================== -->
+  <div class="modal-overlay hidden" id="modal-history" role="dialog" aria-modal="true" aria-labelledby="modal-history-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modal-history-title">Plaka Servis Geçmişi</h3>
+          <p class="modal-subtitle">Aracın dükkana tüm girişleri, kilometre kayıtları ve değişen parçaları</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-history" aria-label="Kapat">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="history-hero-strip">
+          <div id="history-plate-svg" class="history-plate-holder"></div>
+          <div id="history-meta" class="history-meta-grid"></div>
+        </div>
+
+        <div class="history-timeline" id="history-timeline">
+          <div class="empty-state"><p>Geçmiş kayıtlar yükleniyor...</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: COLAB GPU TELEMETRİ & AYARLAR
+       ===================================================================== -->
+  <div class="modal-overlay hidden" id="modal-gpu" role="dialog" aria-modal="true" aria-labelledby="modal-gpu-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modal-gpu-title">Colab T4 GPU Telemetri &amp; Bağlantı</h3>
+          <p class="modal-subtitle">Canlı CUDA bellek kullanımı, yüklü modeller ve Cloudflare tünel adresi</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-gpu" aria-label="Kapat">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body gpu-modal-body">
+        <div class="gpu-info-card" id="gpu-modal-info">
+          <span class="muted-placeholder">GPU durumu okunuyor...</span>
+        </div>
+
+        <div class="vram-panel">
+          <div class="vram-header">
+            <span>VRAM KULLANIMI</span>
+            <span class="mono" id="gpu-vram-text">— / — MB</span>
+          </div>
+          <div class="vram-track">
+            <div class="vram-fill" id="gpu-vram-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="gpu-section">
+          <div class="karne-section-title">YÜKLÜ CUDA MODELLERİ</div>
+          <div class="gpu-models-list" id="gpu-models-list"></div>
+        </div>
+
+        <div class="gpu-section">
+          <div class="karne-section-title">CANLI BENCHMARK GECİKMELERİ</div>
+          <div class="gpu-benchmarks-list" id="gpu-benchmarks-list"></div>
+        </div>
+
+        <div class="gpu-url-panel">
+          <label for="gpu-url-input" class="field-label">Colab Cloudflare Tunnel URL</label>
+          <input type="url" id="gpu-url-input" class="input mono" placeholder="https://xxxx-xxxx.trycloudflare.com">
+          <div class="gpu-modal-actions">
+            <button type="button" class="btn btn-primary" id="btn-gpu-save-url">URL Kaydet &amp; Bağlan</button>
+            <button type="button" class="btn btn-secondary" id="btn-gpu-refresh">Durumu Yenile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER
+       ===================================================================== -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- =====================================================================
+       SCRIPTS (EXACT REQUIRED ORDER)
+       ===================================================================== -->
+  <script src="./js/visuals.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/whatsapp_karne.js"></script>
+  <script src="./js/voice_ocr.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
